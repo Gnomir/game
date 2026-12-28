@@ -91,6 +91,15 @@ aside{display:flex;flex-direction:column;gap:12px}
 .ghost{border:2px solid var(--line);background:none;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0}
 .stats dd{margin:0;font-weight:800;text-align:end}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,200%);visibility:hidden;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-weight:800;text-align:center;z-index:15;transition:transform .3s,visibility .3s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.week span{border:2px solid var(--line);border-radius:10px;padding:6px 0;font:800 15px Rubik,sans-serif}
+.week span.done{background:var(--line);color:var(--muted)}
+.week span.now{border-color:var(--gem);background:var(--gem);color:#fff}
+.ach{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px}
+.ach li{display:flex;justify-content:space-between;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;color:var(--muted)}
+.ach li.got{border-color:var(--gold);color:var(--ink);font-weight:800}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .modal.on{display:flex}
 .box{animation:popin .25s ease-out;background:var(--card);border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
@@ -174,12 +183,14 @@ aside{display:flex;flex-direction:column;gap:12px}
 </aside>
 </main>
 
+<div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 
 <script>
 {
 const T={
- uk:{title:'Гномир. Серце Гори',chap:'Розділ',next:'Копати далі',
+ uk:{title:'Гномир. Серце Гори',dayT:'Щоденна нагорода',dayP:'Заходь щодня: сьомий день найщедріший. Пропуск дня починає відлік знову.',dayN:'День',achT:'Досягнення',achP:'Кожне дає +1% до видобутку назавжди.',achNew:'Досягнення: ',
+  an:{clicks:'Ударів по скелі',total:'Видобуто самоцвітів',chap:'Дійти до глибини',crew:'Помічників разом',golden:'Золотих самоцвітів',runes:'Зібрано рун',streak:'Днів поспіль'},chap:'Розділ',next:'Копати далі',
   story:[['Поріг','Дідове кайло ще гостре. Під ногами тепла скеля, а в ній рожевий вогник.'],['Перший уламок','Кристал тихо дзвенить. Це перша нота пісні Серця Гори.'],['Брати вертаються','На дзвін приходять інші гноми. Шахта знову чує кроки.'],['Стара кузня','Тут колись кували світло. Розпали горно, і кристали стануть міцнішими.'],['Сплячий голем','Камяний вартовий відкриває очі. Він памятає наказ: захищати Серце.'],['Глибинний портал','Внизу світиться коло рун. Через нього видно, звідки впали уламки.'],['Драконове лігво','Дракон спить на горі самоцвітів. Він не ворог, він просто чекав на тебе.'],['Серце близько','Пісня тепер гучна. Ще трохи, і гора знову засяє.']],
   deep:['Кришталеві печери','Тиха безодня','Співочі жили','Зоряна руда','Корінь гори','Вогняний пласт'],deepP:'Пісня Серця лунає ще глибше.',ps:'/ сек',click:'за удар',mine:'Видобути',boost:'×2 видобуток на 2 хв',boostSub:'Переглянь коротку рекламу',boostOn:'×2 активне: ',boostMore:'+2 хв за ще одну рекламу',depth:'Глибина',shop:'Магазин',rebirth:'Переродження',stats:'Статистика',
   pick:'Кайло',pickD:'Удар сильніший ×2',
@@ -190,7 +201,8 @@ const T={
   offT:'З поверненням!',offP:'Поки тебе не було, гноми видобули',take:'Забрати',take2:'×2 за рекламу',
   adT:'Реклама',adP:'Тут буде реклама порталу. Демо-режим.',goldT:'Золотий самоцвіт!',frenzy:'Шал ×7 на 20 с!',lucky:'Удача: +',ok:'Чудово',adFail:'Реклама недоступна, спробуй пізніше',
   demo:'Демо-режим реклами: справжні оголошення з’являться на порталі (Poki, CrazyGames).'},
- en:{title:'Gnomir: Heart of the Mountain',chap:'Chapter',next:'Dig deeper',
+ en:{title:'Gnomir: Heart of the Mountain',dayT:'Daily reward',dayP:'Come back every day: day seven pays the most. Missing a day restarts the streak.',dayN:'Day',achT:'Achievements',achP:'Each one gives +1% mining forever.',achNew:'Achievement: ',
+  an:{clicks:'Rock hits',total:'Gems mined',chap:'Reach depth',crew:'Helpers in total',golden:'Golden gems',runes:'Runes collected',streak:'Days in a row'},chap:'Chapter',next:'Dig deeper',
   story:[['The threshold','Grandpa’s pickaxe is still sharp. The rock underfoot is warm, with a pink glow inside.'],['The first shard','The crystal rings softly. It is the first note of the Mountain Heart’s song.'],['Brothers return','Other gnomes follow the sound. The mine hears footsteps again.'],['The old forge','Here they once forged light. Light the furnace and the crystals grow stronger.'],['The sleeping golem','A stone guardian opens its eyes. It remembers its order: protect the Heart.'],['The deep portal','A ring of runes glows below. Through it you can see where the shards fell.'],['The dragon’s lair','A dragon sleeps on a hill of gems. It is no enemy; it was waiting for you.'],['The Heart is near','The song is loud now. A little more and the mountain will shine again.']],
   deep:['Crystal caves','The silent abyss','Singing veins','Star ore','Root of the mountain','The fire layer'],deepP:'The Heart’s song sounds even deeper.',ps:'/ sec',click:'per hit',mine:'Mine',boost:'×2 mining for 2 min',boostSub:'Watch a short ad',boostOn:'×2 active: ',boostMore:'+2 min for another ad',depth:'Depth',shop:'Shop',rebirth:'Rebirth',stats:'Stats',
   pick:'Pickaxe',pickD:'Hits twice as hard',
@@ -221,7 +233,7 @@ const fmt=n=>{if(!isFinite(n))return'∞';if(n<1000)return n<10&&n%1?n.toFixed(1
 const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const $=id=>document.getElementById(id);
 const KEY='gnome-miner-v1';
-const fresh=()=>({gems:0,run:0,total:0,clicks:0,runes:0,pick:0,own:{},boostUntil:0,frenzyUntil:0,golden:0,played:0,last:Date.now(),lang:(navigator.language||'').startsWith('uk')?'uk':'en',sound:true,qty:1,chap:1});
+const fresh=()=>({gems:0,run:0,total:0,clicks:0,runes:0,pick:0,own:{},boostUntil:0,frenzyUntil:0,golden:0,played:0,last:Date.now(),lang:(navigator.language||'').startsWith('uk')?'uk':'en',sound:true,qty:1,chap:1,ach:{},day:'',streak:0});
 let S=fresh(),tab='shop',L=T.uk,ready=false;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -235,7 +247,8 @@ const Ads={p:'demo',
   if(this.p==='crazy')return new Promise(r=>CrazyGames.SDK.ad.requestAd('rewarded',{adFinished:()=>r(done(true)),adError:()=>r(done(false))}));
   return new Promise(r=>{let n=3;show(`<div class="adbox box"><p>${L.adT}</p><div class="count" id="adc">${n}</div><p>${L.adP}</p></div>`,true);
    const iv=setInterval(()=>{n--;const c=$('adc');if(c)c.textContent=n;if(n<=0){clearInterval(iv);hide();r(done(true))}},1000)})},
- commercial(){try{if(this.p==='poki')return PokiSDK.commercialBreak();if(this.p==='crazy')return new Promise(r=>CrazyGames.SDK.ad.requestAd('midgame',{adFinished:r,adError:r}))}catch(e){}return Promise.resolve()}
+ commercial(){if(this.p==='demo')return Promise.resolve();muted=true;this.stop();const done=()=>{muted=false;this.start()};
+  try{return(this.p==='poki'?PokiSDK.commercialBreak():new Promise(r=>CrazyGames.SDK.ad.requestAd('midgame',{adFinished:r,adError:r}))).then(done,done)}catch(e){done();return Promise.resolve()}}
 };
 
 /* ---------- Sound ---------- */
@@ -247,7 +260,7 @@ const now=()=>Date.now();
 const boosted=()=>S.boostUntil>now();
 const depth=()=>S.run<100?1:Math.floor(Math.log(S.run/100)/Math.log(5))+2;
 const depthNext=d=>100*5**(d-1);
-const mult=(off)=>(1+.1*S.runes)*(1+.05*(depth()-1))*(!off&&boosted()?2:1)*(!off&&S.frenzyUntil>now()?7:1);
+const mult=(off)=>(1+.1*S.runes)*(1+.01*Object.keys(S.ach).length)*(1+.05*(depth()-1))*(!off&&boosted()?2:1)*(!off&&S.frenzyUntil>now()?7:1);
 const baseCps=()=>B.reduce((s,b)=>s+b.cps*(S.own[b.id]||0),0);
 const cps=off=>baseCps()*mult(off);
 const cpc=()=>(2**S.pick)*mult()+cps()*.03;
@@ -259,7 +272,7 @@ const earn=n=>{S.gems+=n;S.run+=n;S.total+=n};
 
 /* ---------- Save ---------- */
 const save=()=>{S.last=now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const load=d=>{let o=d&&d.S;if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}}if(o&&typeof o==='object')S=Object.assign(fresh(),o,{own:Object.assign({},o.own)})};
+const load=d=>{let o=d&&d.S;if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}}if(o&&typeof o==='object')S=Object.assign(fresh(),o,{own:Object.assign({},o.own),ach:Object.assign({},o.ach)})};
 
 /* ---------- FX: one canvas, no DOM churn ---------- */
 const stage=$('stage'),cv=$('fx'),cx=cv.getContext('2d');
@@ -282,9 +295,10 @@ function draw(dt,time){
 }
 
 /* ---------- Modal ---------- */
-const modal=$('modal');let pendingStory=0;
+const modal=$('modal'),queue=[];
 function show(html,raw){modal.innerHTML=raw?html:'<div class="box">'+html+'</div>';modal.classList.add('on')}
-function hide(){modal.classList.remove('on');if(pendingStory){const d=pendingStory;pendingStory=0;story(d)}}
+function hide(){modal.classList.remove('on')}
+const pump=()=>{if(queue.length&&!muted&&!modal.classList.contains('on'))queue.shift()()};
 
 /* ---------- Render ---------- */
 const svgI=(k,c)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ICON[k](c)}</svg>`;
@@ -302,7 +316,7 @@ function renderView(){
   v.innerHTML=`<div class="panel"><h2>${L.rebT}</h2><p>${L.rebP}</p><dl class="stats"><dt>${L.rebNow}</dt><dd>${S.runes} (+${S.runes*10}%)</dd><dt>${L.rebGain}</dt><dd style="color:var(--gem)">+${g}</dd></dl><p></p><button class="big" id="reb" ${g<1?'disabled':''}>${L.rebBtn}</button>${g<1?`<p class="note" style="text-align:start;margin-top:8px">${L.rebNeed}</p>`:''}</div>`;
  }else{
   const st=L.st;
-  v.innerHTML=`<div class="panel"><h2>${L.stats}</h2><dl class="stats"><dt>${st.total}</dt><dd>${fmt(S.total)}</dd><dt>${st.run}</dt><dd>${fmt(S.run)}</dd><dt>${st.clicks}</dt><dd>${fmt(S.clicks)}</dd><dt>${st.runes}</dt><dd>${S.runes}</dd><dt>${st.golden}</dt><dd>${S.golden}</dd><dt>${st.time}</dt><dd>${fmtT(S.played)}</dd></dl><p></p><button class="ghost" id="reset">${L.reset}</button></div>`;
+  v.innerHTML=`<div class="panel"><h2>${L.stats}</h2><dl class="stats"><dt>${st.total}</dt><dd>${fmt(S.total)}</dd><dt>${st.run}</dt><dd>${fmt(S.run)}</dd><dt>${st.clicks}</dt><dd>${fmt(S.clicks)}</dd><dt>${st.runes}</dt><dd>${S.runes}</dd><dt>${st.golden}</dt><dd>${S.golden}</dd><dt>${st.time}</dt><dd>${fmtT(S.played)}</dd></dl></div><div class="panel" style="margin-top:12px"><h2>${L.achT} ${Object.keys(S.ach).length}/${ACH.length}</h2><p>${L.achP}</p><ul class="ach">${ACH.map(a=>`<li class="${S.ach[a.id]?'got':''}"><span>${achName(a)}</span><span>${S.ach[a.id]?'✓':fmt(Math.min(metric(a.k),a.n))+' / '+fmt(a.n)}</span></li>`).join('')}</ul><button class="ghost" id="reset">${L.reset}</button></div>`;
  }
  refs=[...v.querySelectorAll('[data-c]')].map(e=>({id:e.dataset.c,el:e,btn:e.closest('button'),fill:e.closest('button').querySelector('.fill')}));
  renderCrew();ui();
@@ -340,8 +354,27 @@ function ui(){
   set(r.el,label);r.btn.classList.toggle('off',c>S.gems);scale(r.fill,S.gems/c)}
 }
 
-function story(d){if(modal.classList.contains('on')){pendingStory=d;return}const st=L.story[d-1]||[L.deep[(d-9)%L.deep.length],L.deepP];beep(523,.15,'sine');beep(784,.25,'sine');
+function story(d){if(muted||modal.classList.contains('on')){queue.push(()=>story(d));return}const st=L.story[d-1]||[L.deep[(d-9)%L.deep.length],L.deepP];beep(523,.15,'sine');beep(784,.25,'sine');
  show(`<p class="note">${L.chap} ${d}</p><h2>${st[0]}</h2><p>${st[1]}</p><div class="row"><button class="big" id="okb">${L.next}</button></div>`)}
+
+/* ---------- Achievements ---------- */
+const ACH=Object.entries({clicks:[100,1000,10000],total:[1e3,1e5,1e7,1e9,1e12],chap:[3,5,8],crew:[10,50,100],golden:[1,10,25],runes:[1,10],streak:[7]}).flatMap(([k,a])=>a.map(n=>({k,n,id:k+n})));
+const metric=k=>k==='crew'?B.reduce((s,b)=>s+(S.own[b.id]||0),0):S[k];
+const achName=a=>`${L.an[a.k]}: ${fmt(a.n)}`;
+let toastT=0;
+function checkAch(){const got=ACH.filter(a=>!S.ach[a.id]&&metric(a.k)>=a.n);if(!got.length)return;
+ for(const a of got)S.ach[a.id]=1;
+ const t=$('toast');t.textContent=L.achNew+achName(got[got.length-1])+(got.length>1?` (+${got.length-1})`:'');t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3500);
+ beep(784,.1,'sine');beep(1047,.2,'sine');if(tab!=='rebirth')renderView()}
+
+/* ---------- Daily reward: minutes of income per streak day ---------- */
+const DAYS=[5,10,15,20,25,30,60];
+const dayKey=(shift=0)=>{const d=new Date();d.setDate(d.getDate()+shift);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nextStreak=()=>S.day===dayKey(-1)?S.streak+1:1;
+function daily(){if(S.day>=dayKey())return;
+ const streak=nextStreak(),i=(streak-1)%7,g=Math.max(cps(true)*60*DAYS[i],50*DAYS[i]);
+ modal.dataset.day=g;modal.dataset.streak=streak;
+ show(`<h2>${L.dayT}</h2><p>${L.dayP}</p><div class="week">${DAYS.map((_,n)=>`<span class="${n<i?'done':n===i?'now':''}" aria-label="${L.dayN} ${n+1}">${n+1}</span>`).join('')}</div><p class="num" style="font-size:36px;font-weight:800;color:var(--gem);margin:4px 0">+${fmt(g)}</p><div class="row">${i===6?`<button class="ghost" id="day">${L.take}</button><button class="big" id="day2">${L.take2}</button>`:`<button class="big" id="day">${L.take}</button>`}</div>`)}
 
 /* ---------- Golden gem ---------- */
 const gold=$('golden');let goldT=null;
@@ -368,7 +401,7 @@ const flash=q=>$('view').querySelector(q)?.classList.add('bought');
 $('view').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.pick){const c=pickCost();if(S.gems>=c){S.gems-=c;S.pick++;beep(660,.12);renderView();flash('[data-pick]')}}
  else if(t.dataset.b){const b=B.find(x=>x.id===t.dataset.b);const n=S.qty==='max'?maxN(b):S.qty;const c=costN(b,n);if(n>0&&S.gems>=c){S.gems-=c;S.own[b.id]=(S.own[b.id]||0)+n;beep(520,.1);beep(780,.12);renderView();flash(`[data-b="${b.id}"]`)}}
- else if(t.id==='reb'){const g=runeGain();if(g<1)return;Ads.commercial().then(()=>{const keep={total:S.total,clicks:S.clicks,runes:S.runes+g,golden:S.golden,played:S.played,lang:S.lang,sound:S.sound,qty:S.qty,chap:S.chap};S=Object.assign(fresh(),keep);lastDepth=0;combo=0;save();tab='shop';renderView()})}
+ else if(t.id==='reb'){const g=runeGain();if(g<1)return;Ads.commercial().then(()=>{const keep={total:S.total,clicks:S.clicks,runes:S.runes+g,golden:S.golden,played:S.played,lang:S.lang,sound:S.sound,qty:S.qty,chap:S.chap,ach:S.ach,day:S.day,streak:S.streak};S=Object.assign(fresh(),keep);lastDepth=0;combo=0;save();tab='shop';renderView()})}
  else if(t.id==='reset'){show(`<h2>${L.resetQ}</h2><div class="row"><button class="ghost" id="no">${L.cancel}</button><button class="big" id="yes">${L.resetY}</button></div>`)}
 });
 modal.addEventListener('click',e=>{const id=e.target.id;
@@ -376,6 +409,7 @@ modal.addEventListener('click',e=>{const id=e.target.id;
  if(id==='yes'){const lang=S.lang;S=fresh();S.lang=lang;lastDepth=0;save();hide();renderText()}
  if(id==='take'||id==='take2'){const g=+modal.dataset.off;hide();if(id==='take')earn(g);else Ads.rewarded().then(ok=>{earn(ok?g*2:g)});}
  if(id==='okb')hide();
+ if(id==='day'||id==='day2'){const g=+modal.dataset.day;S.day=dayKey();S.streak=+modal.dataset.streak;hide();if(id==='day')earn(g);else Ads.rewarded().then(ok=>{earn(ok?g*2:g)});save()}
 });
 for(const t of['shop','rebirth','stats'])$('tab-'+t).addEventListener('click',()=>{tab=t;renderView()});
 $('qty').addEventListener('click',()=>{S.qty=S.qty===1?10:S.qty===10?'max':1;renderText()});
@@ -393,7 +427,7 @@ function frame(time){
  if(combo){comboLeft-=dt;if(comboLeft<=0)combo=0}
  el.combo.classList.toggle('on',combo>2);if(combo>2){set(el.comboT,'×'+comboMult().toFixed(1));scale(el.comboBar,comboLeft/1.2)}
  draw(dt,time);
- if(time-uiT>100){uiT=time;ui()}
+ if(time-uiT>100){uiT=time;ui();checkAch();pump()}
  requestAnimationFrame(frame);
 }
 setInterval(save,5000);
@@ -407,6 +441,7 @@ function start(d){
  renderText();
  if(away>60&&off>=1){modal.dataset.off=off;show(`<h2>${L.offT}</h2><p>${L.offP}</p><p class="num" style="font-size:36px;font-weight:800;color:var(--gem);margin:4px 0">+${fmt(off)}</p><div class="row"><button class="ghost" id="take">${L.take}</button><button class="big" id="take2">${L.take2}</button></div>`)}
  else if(S.total===0)story(1);
+ if(S.total>0)queue.push(daily);
  S.last=now();prev=now();ready=true;schedGold();requestAnimationFrame(frame);
  Ads.init().then(()=>{Ads.start();renderView()});
 }

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гномир. Серце Гори</title>
+<meta name="claude:search" content="Gnomir: Heart of the Mountain, an idle clicker game about a gnome mining crystals in a glowing cave. Tap the rock to mine gems, buy helpers and machines that dig for you, go deeper, and rebirth for permanent rune bonuses. Cartoon cave scene with a red-hatted gnome beside an upgrade shop, in the style of Cookie Clicker. Includes rewarded-ad boost hooks for web game portals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1e4cc,#14110f);--ink:light-dark(#2a1d14,#f4e9d8);--card:light-dark(#fff8ec,#221c18);--line:light-dark(#e0cfb2,#3a302a);--muted:light-dark(#7a6552,#b5a28e);--gem:#ff3d7f;--gold:#ffc83d;--rock:#c98b4f;--cave:#0f3d3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:Rubik,Nunito,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--cave);color:#eafff9;padding:10px 16px}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0;font-weight:800;flex:1 1 auto}
+.icon{background:#ffffff1a;border:0;border-radius:12px;min-width:44px;height:44px;padding:0 12px;font-weight:800}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative;border-radius:22px;overflow:hidden;background:hsl(var(--hue,182) 60% 15%);min-height:420px;display:flex;flex-direction:column;transition:background 1.5s}
+.hud{position:relative;z-index:2;padding:16px 18px 0;color:#fff}
+.gems{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;display:flex;align-items:center;gap:10px}
+.gems svg{width:.8em;height:.8em;flex:none}
+.sub{color:#cdeee8;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sub b{color:#fff}
+.stage{position:relative;flex:1;min-height:300px}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#rock{position:absolute;left:50%;top:52%;width:min(58%,300px);aspect-ratio:1;transform:translate(-38%,-50%);background:none;border:0;padding:0;border-radius:50%;touch-action:manipulation}
+#rock svg{width:100%;height:100%;transition:transform .08s;filter:drop-shadow(0 12px 18px #0008)}
+#rock:active svg,#rock.hit svg{transform:scale(.93)}
+#gnome{position:absolute;left:4%;bottom:6%;width:min(36%,190px);pointer-events:none}
+#axe{transform-origin:62px 92px;transition:transform .09s}
+.swing #axe{transform:rotate(38deg)}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.float{position:absolute;font:800 22px Rubik,sans-serif;color:#fff;text-shadow:0 2px 0 #0007;animation:up .9s ease-out forwards}
+.shard{position:absolute;width:9px;height:9px;background:var(--gem);transform:rotate(45deg);animation:fly .6s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+#golden{position:absolute;z-index:4;width:64px;height:64px;border:0;background:none;padding:0;display:none;animation:bob 1s ease-in-out infinite alternate}
+#golden svg{width:100%;height:100%;filter:drop-shadow(0 0 14px var(--gold))}
+@keyframes bob{to{transform:translateY(-10px) rotate(8deg)}}
+.bar{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.boost{flex:1 1 220px;min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#2a1d14;font-weight:800;font-size:16px;padding:8px 14px;box-shadow:0 4px 0 #b8841a}
+.boost:active{transform:translateY(3px);box-shadow:0 1px 0 #b8841a}
+.boost small{display:block;font-weight:600;opacity:.8}
+.depth{flex:1 1 160px;background:#0004;color:#fff;border-radius:14px;padding:8px 14px}
+.depth .track{height:8px;border-radius:4px;background:#fff3;margin-top:4px;overflow:hidden}
+.depth .track i{display:block;height:100%;background:var(--gem);width:0;transition:width .3s}
+aside{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .qty{margin-inline-start:auto}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;min-height:68px}
+.item:disabled{cursor:not-allowed}
+.item.off{opacity:.55}
+.item:not(.off):hover{border-color:var(--gem)}
+.item svg{width:52px;height:52px}
+.item h2{font-size:17px;margin:0;line-height:1.2}
+.item p{margin:0;color:var(--muted);font-size:14px}
+.item .cost{font-weight:800;font-family:Rubik,sans-serif;color:var(--gem);white-space:nowrap;text-align:end}
+.item .own{font:800 24px Rubik,sans-serif;color:var(--muted);display:block;text-align:end;line-height:1}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h2{margin:0 0 6px;font-size:20px}
+.panel p{margin:0 0 10px}
+.big{border:0;border-radius:14px;background:var(--gem);color:#fff;font-weight:800;min-height:48px;padding:0 18px;box-shadow:0 4px 0 #b3204f}
+.big:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.ghost{border:2px solid var(--line);background:none;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0}
+.stats dd{margin:0;font-weight:800;text-align:end}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
+.box h2{margin:0 0 8px;font-size:26px}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.adbox{background:#111;color:#fff}
+.adbox .count{font:800 52px Rubik,sans-serif}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <h1 id="t-title">Гномир. Серце Гори</h1>
+  <button class="icon" id="lang" aria-label="Language">EN</button>
+  <button class="icon" id="snd" aria-label="Sound">🔊</button>
+</div></header>
+
+<main>
+<section class="scene" id="scene">
+  <div class="hud">
+    <div class="gems num"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 18 7 10 19 2 7Z" fill="#ff3d7f"/><path d="M10 1 13 7 10 19 7 7Z" fill="#ff8fb3"/></svg><span id="gems">0</span></div>
+    <div class="sub"><span><b id="cps">0</b> <span id="t-ps">/ сек</span></span><span><span id="t-click">за удар</span> <b id="cpc">1</b></span><span id="mult"></span></div>
+  </div>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><radialGradient id="glow" cx="60%" cy="50%" r="55%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="300" fill="url(#glow)"/>
+      <path d="M0 0H400V60C340 40 330 90 280 70S200 20 150 50 60 30 0 70Z" fill="#0006"/>
+      <path d="M0 250C80 230 140 260 220 245S340 235 400 250V300H0Z" fill="#0007"/>
+      <g fill="#ff3d7f" opacity=".7"><path d="M40 60l6-14 6 14z"/><path d="M330 70l5-12 5 12z"/><path d="M360 230l7-16 7 16z"/><path d="M20 240l5-11 5 11z"/></g>
+      <g fill="#8ff" opacity=".5"><circle cx="90" cy="110" r="2"/><circle cx="310" cy="140" r="2.5"/><circle cx="250" cy="40" r="1.6"/><circle cx="150" cy="210" r="1.8"/></g>
+    </svg>
+    <svg id="gnome" viewBox="0 0 140 170" aria-hidden="true">
+      <ellipse cx="60" cy="165" rx="42" ry="6" fill="#0006"/>
+      <rect x="36" y="128" width="16" height="32" rx="6" fill="#5b3a22"/><rect x="62" y="128" width="16" height="32" rx="6" fill="#5b3a22"/>
+      <path d="M26 96Q57 80 90 96L94 138H22Z" fill="#2f6fd6"/>
+      <rect x="22" y="120" width="72" height="9" fill="#5b3a22"/><rect x="51" y="119" width="12" height="11" rx="2" fill="#ffc83d"/>
+      <circle cx="58" cy="72" r="22" fill="#ffc9a3"/>
+      <path d="M36 74Q58 132 80 74Q70 92 58 90Q46 92 36 74Z" fill="#f4f1ea"/>
+      <circle cx="58" cy="80" r="6" fill="#ff9a8a"/>
+      <circle cx="50" cy="68" r="2.6" fill="#2a1d14"/><circle cx="66" cy="68" r="2.6" fill="#2a1d14"/>
+      <path d="M32 60Q56 4 98 10Q74 30 84 60Z" fill="#e0322f"/>
+      <rect x="30" y="56" width="56" height="8" rx="4" fill="#b02020"/>
+      <g id="axe"><rect x="58" y="40" width="7" height="62" rx="3" fill="#8a5a33" transform="rotate(40 62 92)"/><path d="M84 30Q110 36 118 60L104 48Q92 38 76 38Z" fill="#a9b4bf"/><path d="M84 30Q70 22 54 26L66 34Z" fill="#a9b4bf"/></g>
+      <circle cx="88" cy="104" r="9" fill="#ffc9a3"/>
+    </svg>
+    <button id="rock" aria-label="Видобути">
+      <svg viewBox="0 0 200 200">
+        <path d="M30 140 18 96 46 52 98 30 150 44 184 92 172 150 112 176 56 170Z" fill="#c98b4f"/>
+        <path d="M30 140 56 170 112 176 172 150 150 130 96 150 50 130Z" fill="#9a6535"/>
+        <path d="M46 52 98 30 110 60 70 80Z" fill="#e3ad73"/>
+        <g><path d="M92 120 104 58 124 118Z" fill="#ff3d7f"/><path d="M104 58 112 118 124 118Z" fill="#c21e57"/>
+        <path d="M60 128 66 92 80 126Z" fill="#ff6fa0"/><path d="M130 132 142 96 152 130Z" fill="#ff3d7f"/><path d="M142 96 146 130 152 130Z" fill="#c21e57"/></g>
+        <path d="M100 66 104 60 108 66Z" fill="#fff" opacity=".8"/>
+      </svg>
+    </button>
+    <button id="golden" aria-label="Золотий самоцвіт"><svg viewBox="0 0 20 20"><path d="M10 1 18 7 10 19 2 7Z" fill="#ffc83d"/><path d="M10 1 13 7 10 19 7 7Z" fill="#fff2b0"/></svg></button>
+    <div class="fx" id="fx"></div>
+  </div>
+  <div class="bar">
+    <button class="boost" id="boost"><span id="boostT">×2 видобуток на 2 хв</span><small id="boostS">Переглянь коротку рекламу</small></button>
+    <div class="depth"><span id="depthT">Глибина 1</span><div class="track"><i id="depthBar"></i></div></div>
+  </div>
+</section>
+
+<aside>
+  <div class="tabs" role="group">
+    <button id="tab-shop" aria-pressed="true">Магазин</button>
+    <button id="tab-rebirth" aria-pressed="false">Переродження</button>
+    <button id="tab-stats" aria-pressed="false">Статистика</button>
+    <button class="qty" id="qty" aria-label="Кількість">×1</button>
+  </div>
+  <div id="view"></div>
+</aside>
+</main>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+const T={
+ uk:{title:'Гномир. Серце Гори',chap:'Розділ',next:'Копати далі',
+  story:[['Поріг','Дідове кайло ще гостре. Під ногами тепла скеля, а в ній рожевий вогник.'],['Перший уламок','Кристал тихо дзвенить. Це перша нота пісні Серця Гори.'],['Брати вертаються','На дзвін приходять інші гноми. Шахта знову чує кроки.'],['Стара кузня','Тут колись кували світло. Розпали горно, і кристали стануть міцнішими.'],['Сплячий голем','Камяний вартовий відкриває очі. Він памятає наказ: захищати Серце.'],['Глибинний портал','Внизу світиться коло рун. Через нього видно, звідки впали уламки.'],['Драконове лігво','Дракон спить на горі самоцвітів. Він не ворог, він просто чекав на тебе.'],['Серце близько','Пісня тепер гучна. Ще трохи, і гора знову засяє.']],
+  deep:['Кришталеві печери','Тиха безодня','Співочі жили','Зоряна руда','Корінь гори','Вогняний пласт'],deepP:'Пісня Серця лунає ще глибше.',ps:'/ сек',click:'за удар',mine:'Видобути',boost:'×2 видобуток на 2 хв',boostSub:'Переглянь коротку рекламу',boostOn:'×2 активне: ',boostMore:'+2 хв за ще одну рекламу',depth:'Глибина',shop:'Магазин',rebirth:'Переродження',stats:'Статистика',
+  pick:'Кайло',pickD:'Удар сильніший ×2',
+  b:{gnome:['Гном-помічник','Копає потроху'],cart:['Вагонетка','Возить руду'],drill:['Бур','Гризе граніт'],forge:['Кузня','Плавить кристали'],golem:['Кристальний голем','Не втомлюється'],portal:['Глибинний портал','Тягне самоцвіти з надр'],dragon:['Ручний дракон','Сидить на скарбі']},
+  rebT:'Переродження',rebP:'Почни шахту з нуля, але отримай древні руни. Кожна руна назавжди дає +10% до всього видобутку.',rebNow:'Руни зараз',rebGain:'Отримаєш',rebBtn:'Переродитися',rebNeed:'Потрібно видобути 1M за цей забіг',
+  st:{total:'Видобуто всього',run:'Цей забіг',clicks:'Ударів',runes:'Руни',golden:'Золотих самоцвітів',time:'Часу в грі'},
+  reset:'Стерти прогрес',resetQ:'Стерти весь прогрес?',resetY:'Так, стерти',cancel:'Скасувати',
+  offT:'З поверненням!',offP:'Поки тебе не було, гноми видобули',take:'Забрати',take2:'×2 за рекламу',
+  adT:'Реклама',adP:'Тут буде реклама порталу. Демо-режим.',goldT:'Золотий самоцвіт!',frenzy:'Шал ×7 на 20 с!',lucky:'Удача: +',ok:'Чудово',adFail:'Реклама недоступна, спробуй пізніше',
+  demo:'Демо-режим реклами: справжні оголошення з’являться на порталі (Poki, CrazyGames).'},
+ en:{title:'Gnomir: Heart of the Mountain',chap:'Chapter',next:'Dig deeper',
+  story:[['The threshold','Grandpa’s pickaxe is still sharp. The rock underfoot is warm, with a pink glow inside.'],['The first shard','The crystal rings softly. It is the first note of the Mountain Heart’s song.'],['Brothers return','Other gnomes follow the sound. The mine hears footsteps again.'],['The old forge','Here they once forged light. Light the furnace and the crystals grow stronger.'],['The sleeping golem','A stone guardian opens its eyes. It remembers its order: protect the Heart.'],['The deep portal','A ring of runes glows below. Through it you can see where the shards fell.'],['The dragon’s lair','A dragon sleeps on a hill of gems. It is no enemy; it was waiting for you.'],['The Heart is near','The song is loud now. A little more and the mountain will shine again.']],
+  deep:['Crystal caves','The silent abyss','Singing veins','Star ore','Root of the mountain','The fire layer'],deepP:'The Heart’s song sounds even deeper.',ps:'/ sec',click:'per hit',mine:'Mine',boost:'×2 mining for 2 min',boostSub:'Watch a short ad',boostOn:'×2 active: ',boostMore:'+2 min for another ad',depth:'Depth',shop:'Shop',rebirth:'Rebirth',stats:'Stats',
+  pick:'Pickaxe',pickD:'Hits twice as hard',
+  b:{gnome:['Gnome helper','Digs a little'],cart:['Mine cart','Hauls ore'],drill:['Drill','Chews granite'],forge:['Forge','Melts crystals'],golem:['Crystal golem','Never tires'],portal:['Deep portal','Pulls gems from the core'],dragon:['Pet dragon','Sits on a hoard']},
+  rebT:'Rebirth',rebP:'Restart the mine from scratch and earn ancient runes. Each rune gives +10% to all mining, forever.',rebNow:'Runes now',rebGain:'You will get',rebBtn:'Rebirth',rebNeed:'Mine 1M this run to unlock',
+  st:{total:'Mined in total',run:'This run',clicks:'Hits',runes:'Runes',golden:'Golden gems',time:'Time played'},
+  reset:'Erase progress',resetQ:'Erase all progress?',resetY:'Yes, erase',cancel:'Cancel',
+  offT:'Welcome back!',offP:'While you were away, the gnomes mined',take:'Collect',take2:'×2 with an ad',
+  adT:'Advertisement',adP:'A portal ad plays here. Demo mode.',goldT:'Golden gem!',frenzy:'Frenzy ×7 for 20 s!',lucky:'Lucky: +',ok:'Great',adFail:'No ad available, try later',
+  demo:'Ad demo mode: real ads appear once hosted on a portal (Poki, CrazyGames).'}
+};
+const B=[
+ {id:'gnome',base:15,cps:.2,c:'#e0322f'},{id:'cart',base:110,cps:1,c:'#8a5a33'},{id:'drill',base:1200,cps:8,c:'#a9b4bf'},
+ {id:'forge',base:13000,cps:47,c:'#ff7a1a'},{id:'golem',base:140000,cps:260,c:'#5fd3c9'},{id:'portal',base:1.6e6,cps:1400,c:'#9b6bff'},{id:'dragon',base:2.2e7,cps:7800,c:'#2fbf4a'}
+];
+const ICON={
+ gnome:c=>`<path d="M14 30Q26 2 42 6Q32 16 38 30Z" fill="${c}"/><circle cx="26" cy="34" r="11" fill="#ffc9a3"/><path d="M15 35Q26 62 37 35Q31 44 26 43Q21 44 15 35Z" fill="#f4f1ea"/>`,
+ cart:c=>`<path d="M8 22H44L40 40H12Z" fill="${c}"/><path d="M14 22l6-8 6 8 6-10 6 10" fill="#ff3d7f"/><circle cx="18" cy="44" r="5" fill="#333"/><circle cx="34" cy="44" r="5" fill="#333"/>`,
+ drill:c=>`<rect x="8" y="14" width="22" height="20" rx="4" fill="#e0a12f"/><path d="M30 16H38L48 24 38 32H30Z" fill="${c}"/><rect x="12" y="34" width="8" height="12" fill="#555"/>`,
+ forge:c=>`<path d="M8 44V24L26 12 44 24V44Z" fill="#6b4a36"/><rect x="18" y="28" width="16" height="16" fill="${c}"/><path d="M22 28Q26 18 30 28" fill="#ffc83d"/>`,
+ golem:c=>`<rect x="14" y="16" width="24" height="26" rx="4" fill="${c}"/><rect x="18" y="6" width="16" height="12" rx="3" fill="${c}"/><circle cx="23" cy="12" r="2" fill="#fff"/><circle cx="29" cy="12" r="2" fill="#fff"/><rect x="6" y="18" width="8" height="18" rx="3" fill="${c}"/><rect x="38" y="18" width="8" height="18" rx="3" fill="${c}"/>`,
+ portal:c=>`<ellipse cx="26" cy="26" rx="18" ry="22" fill="#2a1d44"/><ellipse cx="26" cy="26" rx="13" ry="17" fill="${c}"/><ellipse cx="26" cy="26" rx="6" ry="9" fill="#fff" opacity=".7"/>`,
+ dragon:c=>`<path d="M8 38Q12 18 30 16L40 8 38 20Q48 26 44 40Z" fill="${c}"/><circle cx="34" cy="22" r="2.4" fill="#fff"/><path d="M14 30 4 22 16 24Z" fill="#1d8a33"/><path d="M10 44H46" stroke="#ffc83d" stroke-width="5"/>`,
+ pick:()=>`<rect x="23" y="12" width="6" height="36" rx="3" fill="#8a5a33" transform="rotate(30 26 30)"/><path d="M8 14Q26 2 46 14L40 18Q26 10 14 18Z" fill="#a9b4bf"/>`
+};
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+const fmt=n=>{if(!isFinite(n))return'∞';if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));const e=Math.min(Math.floor(Math.log10(n)/3),SUF.length-1);const v=n/10**(e*3);return(v<100?v.toFixed(2):v.toFixed(1)).replace(/\.?0+$/,'')+SUF[e]};
+const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
+const $=id=>document.getElementById(id);
+const KEY='gnome-miner-v1';
+const fresh=()=>({gems:0,run:0,total:0,clicks:0,runes:0,pick:0,own:{},boostUntil:0,frenzyUntil:0,golden:0,played:0,last:Date.now(),lang:(navigator.language||'').startsWith('uk')?'uk':'en',sound:true,qty:1,chap:1});
+let S=fresh(),tab='shop',L=T.uk;
+
+/* ---------- Ads adapter: Poki / CrazyGames / demo ---------- */
+const Ads={p:'demo',
+ async init(){try{if(window.PokiSDK){await PokiSDK.init();this.p='poki';PokiSDK.gameLoadingFinished()}else if(window.CrazyGames&&CrazyGames.SDK){await CrazyGames.SDK.init();this.p='crazy'}}catch(e){this.p='demo'}},
+ start(){try{if(this.p==='poki')PokiSDK.gameplayStart();if(this.p==='crazy')CrazyGames.SDK.game.gameplayStart()}catch(e){}},
+ stop(){try{if(this.p==='poki')PokiSDK.gameplayStop();if(this.p==='crazy')CrazyGames.SDK.game.gameplayStop()}catch(e){}},
+ rewarded(){muted=true;this.stop();const done=ok=>{muted=false;this.start();return!!ok};
+  if(this.p==='poki')return PokiSDK.rewardedBreak().then(done,()=>done(false));
+  if(this.p==='crazy')return new Promise(r=>CrazyGames.SDK.ad.requestAd('rewarded',{adFinished:()=>r(done(true)),adError:()=>r(done(false))}));
+  return new Promise(r=>{let n=3;show(`<div class="adbox box"><p>${L.adT}</p><div class="count" id="adc">${n}</div><p>${L.adP}</p></div>`,true);
+   const iv=setInterval(()=>{n--;const c=$('adc');if(c)c.textContent=n;if(n<=0){clearInterval(iv);hide();r(done(true))}},1000)})},
+ commercial(){try{if(this.p==='poki')return PokiSDK.commercialBreak();if(this.p==='crazy')return new Promise(r=>CrazyGames.SDK.ad.requestAd('midgame',{adFinished:r,adError:r}))}catch(e){}return Promise.resolve()}
+};
+
+/* ---------- Sound ---------- */
+let ac=null,muted=false;
+const beep=(f,d=.06,type='triangle',v=.08)=>{if(!S.sound||muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+
+/* ---------- Economy ---------- */
+const now=()=>Date.now();
+const boosted=()=>S.boostUntil>now();
+const depth=()=>S.run<100?1:Math.floor(Math.log(S.run/100)/Math.log(5))+2;
+const depthNext=d=>100*5**(d-1);
+const mult=(off)=>(1+.1*S.runes)*(1+.05*(depth()-1))*(!off&&boosted()?2:1)*(!off&&S.frenzyUntil>now()?7:1);
+const baseCps=()=>B.reduce((s,b)=>s+b.cps*(S.own[b.id]||0),0);
+const cps=off=>baseCps()*mult(off);
+const cpc=()=>(2**S.pick)*mult()+cps()*.03;
+const costN=(b,n)=>{const o=S.own[b.id]||0;return b.base*1.15**o*(1.15**n-1)/.15};
+const maxN=b=>{let n=0;while(n<500&&costN(b,n+1)<=S.gems)n++;return n};
+const pickCost=()=>60*5**S.pick;
+const runeGain=()=>Math.floor(Math.sqrt(S.run/1e6));
+const earn=n=>{S.gems+=n;S.run+=n;S.total+=n};
+
+/* ---------- Save ---------- */
+const save=()=>{S.last=now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=d=>{let o=d&&d.S;if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}}if(o&&typeof o==='object')S=Object.assign(fresh(),o,{own:Object.assign({},o.own)})};
+
+/* ---------- FX ---------- */
+const fx=$('fx'),stage=$('stage');
+const pop=(x,y,txt,color)=>{const e=document.createElement('div');e.className='float';e.textContent=txt;e.style.left=x-20+'px';e.style.top=y-20+'px';if(color)e.style.color=color;fx.appendChild(e);setTimeout(()=>e.remove(),900)};
+const shards=(x,y)=>{for(let i=0;i<6;i++){const e=document.createElement('i');e.className='shard';e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(Math.random()*-90-10)+'px');fx.appendChild(e);setTimeout(()=>e.remove(),600)}};
+
+/* ---------- Modal ---------- */
+const modal=$('modal'),mbox=$('mbox');
+function show(html,raw){if(raw){modal.innerHTML=html}else{modal.innerHTML='<div class="box" id="mbox">'+html+'</div>'}modal.classList.add('on')}
+function hide(){modal.classList.remove('on')}
+
+/* ---------- Render ---------- */
+const svgI=(k,c)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ICON[k](c)}</svg>`;
+function renderView(){
+ for(const t of['shop','rebirth','stats'])$('tab-'+t).setAttribute('aria-pressed',tab===t);
+ $('qty').style.display=tab==='shop'?'':'none';
+ const v=$('view');
+ if(tab==='shop'){
+  const items=[`<button class="item" data-pick="1">${svgI('pick')}<div><h2>${L.pick} · ${S.pick+1}</h2><p>${L.pickD}</p></div><div><span class="cost" data-c="pick"></span></div></button>`]
+   .concat(B.map((b,i)=>{const prev=i===0||(S.own[B[i-1].id]||0)>0||(S.own[b.id]||0)>0;if(!prev)return'';const [n,d]=L.b[b.id];
+    return`<button class="item" data-b="${b.id}">${svgI(b.id,b.c)}<div><h2>${n}</h2><p>${d} · +${fmt(b.cps*mult(true))}${L.ps}</p></div><div><span class="own">${S.own[b.id]||0}</span><span class="cost" data-c="${b.id}"></span></div></button>`}));
+  v.innerHTML=`<div class="list">${items.join('')}</div><p class="note" style="margin-top:10px">${Ads.p==='demo'?L.demo:''}</p>`;
+ }else if(tab==='rebirth'){
+  const g=runeGain();
+  v.innerHTML=`<div class="panel"><h2>${L.rebT}</h2><p>${L.rebP}</p><dl class="stats"><dt>${L.rebNow}</dt><dd>${S.runes} (+${S.runes*10}%)</dd><dt>${L.rebGain}</dt><dd style="color:var(--gem)">+${g}</dd></dl><p></p><button class="big" id="reb" ${g<1?'disabled':''}>${L.rebBtn}</button>${g<1?`<p class="note" style="text-align:start;margin-top:8px">${L.rebNeed}</p>`:''}</div>`;
+ }else{
+  const st=L.st;
+  v.innerHTML=`<div class="panel"><h2>${L.stats}</h2><dl class="stats"><dt>${st.total}</dt><dd>${fmt(S.total)}</dd><dt>${st.run}</dt><dd>${fmt(S.run)}</dd><dt>${st.clicks}</dt><dd>${fmt(S.clicks)}</dd><dt>${st.runes}</dt><dd>${S.runes}</dd><dt>${st.golden}</dt><dd>${S.golden}</dd><dt>${st.time}</dt><dd>${fmtT(S.played)}</dd></dl><p></p><button class="ghost" id="reset">${L.reset}</button></div>`;
+ }
+ tick(0);
+}
+function renderText(){
+ L=T[S.lang];document.documentElement.lang=S.lang;
+ $('t-title').textContent=document.title=L.title;$('t-ps').textContent=L.ps;$('t-click').textContent=L.click;
+ $('rock').setAttribute('aria-label',L.mine);$('lang').textContent=S.lang==='uk'?'EN':'УК';$('snd').textContent=S.sound?'🔊':'🔇';
+ $('tab-shop').textContent=L.shop;$('tab-rebirth').textContent=L.rebirth;$('tab-stats').textContent=L.stats;$('qty').textContent=S.qty==='max'?'MAX':'×'+S.qty;
+ renderView();
+}
+let lastDepth=0;
+function tick(){
+ $('gems').textContent=fmt(S.gems);$('cps').textContent=fmt(cps());$('cpc').textContent=fmt(cpc());
+ const m=mult();$('mult').textContent=m>1.001?'×'+fmt(m):'';
+ const d=depth();if(d!==lastDepth){lastDepth=d;if(d>(S.chap||1)){S.chap=d;story(d)}$('scene').style.setProperty('--hue',(182+d*23)%360);if(tab==='shop')renderView()}
+ const lo=d===1?0:depthNext(d-1),hi=depthNext(d);$('depthT').textContent=`${L.depth} ${d}`;$('depthBar').style.width=Math.min(100,(S.run-lo)/(hi-lo)*100)+'%';
+ const bl=(S.boostUntil-now())/1000;
+ $('boostT').textContent=bl>0?L.boostOn+fmtT(bl):L.boost;$('boostS').textContent=bl>0?L.boostMore:L.boostSub;
+ document.querySelectorAll('[data-c]').forEach(e=>{const id=e.dataset.c,btn=e.closest('button');let c;
+  if(id==='pick')c=pickCost();else{const b=B.find(x=>x.id===id);const n=S.qty==='max'?Math.max(1,maxN(b)):S.qty;c=costN(b,n);e.textContent=(S.qty==='max'?'×'+n+' ':'')+fmt(c);btn.classList.toggle('off',c>S.gems);return}
+  e.textContent=fmt(c);btn.classList.toggle('off',c>S.gems)});
+}
+
+function story(d){if(modal.classList.contains('on'))return;const st=L.story[d-1]||[L.deep[(d-9)%L.deep.length],L.deepP];beep(523,.15,'sine');beep(784,.25,'sine');
+ show(`<p class="note">${L.chap} ${d}</p><h2>${st[0]}</h2><p>${st[1]}</p><div class="row"><button class="big" id="okb">${L.next}</button></div>`)}
+
+/* ---------- Golden gem ---------- */
+const gold=$('golden');let goldT=null;
+function spawnGold(){const r=stage.getBoundingClientRect();gold.style.left=(20+Math.random()*(r.width-100))+'px';gold.style.top=(20+Math.random()*(r.height-120))+'px';gold.style.display='block';beep(1200,.15,'sine');goldT=setTimeout(()=>{gold.style.display='none';schedGold()},10000)}
+function schedGold(){setTimeout(spawnGold,(50+Math.random()*70)*1000)}
+gold.addEventListener('click',e=>{clearTimeout(goldT);gold.style.display='none';S.golden++;const r=stage.getBoundingClientRect();
+ if(Math.random()<.5){S.frenzyUntil=now()+20000;pop(e.clientX-r.left,e.clientY-r.top,L.frenzy,'#ffc83d')}
+ else{const g=Math.max(cps()*90,cpc()*40,25);earn(g);pop(e.clientX-r.left,e.clientY-r.top,L.lucky+fmt(g),'#ffc83d')}
+ beep(880,.1,'sine');beep(1320,.2,'sine');schedGold();tick()});
+
+/* ---------- Input ---------- */
+const gnome=$('gnome'),rock=$('rock');
+rock.addEventListener('pointerdown',e=>{e.preventDefault();hit(e.clientX,e.clientY)});
+rock.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const r=rock.getBoundingClientRect();hit(r.left+r.width/2,r.top+r.height/3)}});
+function hit(cx,cy){const r=stage.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,g=cpc();earn(g);S.clicks++;
+ pop(x,y,'+'+fmt(g));shards(x,y);beep(220+Math.random()*80,.05,'square',.04);
+ rock.classList.add('hit');gnome.classList.add('swing');setTimeout(()=>{rock.classList.remove('hit');gnome.classList.remove('swing')},90);tick()}
+
+$('view').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.pick){const c=pickCost();if(S.gems>=c){S.gems-=c;S.pick++;beep(660,.12);renderView()}}
+ else if(t.dataset.b){const b=B.find(x=>x.id===t.dataset.b);const n=S.qty==='max'?maxN(b):S.qty;const c=costN(b,n);if(n>0&&S.gems>=c){S.gems-=c;S.own[b.id]=(S.own[b.id]||0)+n;beep(520,.1);beep(780,.12);renderView()}}
+ else if(t.id==='reb'){const g=runeGain();if(g<1)return;Ads.commercial().then(()=>{const keep={total:S.total,clicks:S.clicks,runes:S.runes+g,golden:S.golden,played:S.played,lang:S.lang,sound:S.sound,qty:S.qty,chap:S.chap};S=Object.assign(fresh(),keep);lastDepth=0;save();tab='shop';renderView()})}
+ else if(t.id==='reset'){show(`<h2>${L.resetQ}</h2><div class="row"><button class="ghost" id="no">${L.cancel}</button><button class="big" id="yes">${L.resetY}</button></div>`)}
+});
+modal.addEventListener('click',e=>{const id=e.target.id;
+ if(id==='no')hide();
+ if(id==='yes'){const lang=S.lang;S=fresh();S.lang=lang;lastDepth=0;save();hide();renderText()}
+ if(id==='take'||id==='take2'){const g=+modal.dataset.off;hide();if(id==='take')earn(g);else Ads.rewarded().then(ok=>{earn(ok?g*2:g)});}
+ if(id==='okb')hide();
+});
+for(const t of['shop','rebirth','stats'])$('tab-'+t).addEventListener('click',()=>{tab=t;renderView()});
+$('qty').addEventListener('click',()=>{S.qty=S.qty===1?10:S.qty===10?'max':1;renderText()});
+$('lang').addEventListener('click',()=>{S.lang=S.lang==='uk'?'en':'uk';renderText();save()});
+$('snd').addEventListener('click',()=>{S.sound=!S.sound;renderText();save()});
+$('boost').addEventListener('click',()=>{Ads.rewarded().then(ok=>{if(!ok){show(`<p>${L.adFail}</p><div class="row"><button class="big" id="okb">${L.ok}</button></div>`);return}
+ const base=Math.max(S.boostUntil,now());S.boostUntil=Math.min(base+120000,now()+15*60000);beep(660,.1);beep(990,.2);tick()})});
+
+/* ---------- Loop ---------- */
+let prev=performance.now();
+setInterval(()=>{const t=performance.now(),dt=Math.min((t-prev)/1000,1);prev=t;earn(cps()*dt);S.played+=dt;tick()},100);
+setInterval(save,5000);
+addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',save);
+
+function start(d){
+ load(d);
+ const away=Math.min((now()-S.last)/1000,8*3600);
+ const off=cps(true)*away*.5;
+ renderText();
+ if(away>60&&off>=1){modal.dataset.off=off;show(`<h2>${L.offT}</h2><p>${L.offP}</p><p class="num" style="font-size:36px;font-weight:800;color:var(--gem);margin:4px 0">+${fmt(off)}</p><div class="row"><button class="ghost" id="take">${L.take}</button><button class="big" id="take2">${L.take2}</button></div>`)}
+ else if(S.total===0)story(1);
+ S.last=now();schedGold();
+ Ads.init().then(()=>{Ads.start();renderView()});
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
